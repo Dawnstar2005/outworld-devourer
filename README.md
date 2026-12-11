@@ -14,6 +14,7 @@ AI босстой, 2D ээлжит тактик тоглоом. Knight, Mage, He
 | `game/` | Pygame: дүрслэл, UI, sprite, дуу, «Боссын бодол» самбар, .exe build | GD |
 | `learning/` | Тоглолтын log, зуршлын профайл, дараагийн нүүдэл таамаглагч | DQ |
 | `bots/`, `experiments/` | Скриптэй bot тоглогчид, 100 тулааны туршилт, A/B | DQ |
+| `exe/` | Windows .exe гаргах (PyInstaller), release-ийн өмнөх 50 тулааны шалгалт | GD |
 | `docs/` | GDD, тэнцвэрийн хүснэгт, төслийн баримт | PM |
 | `tests/` | Автомат тест (`pytest`) | Бүгд |
 
@@ -176,6 +177,23 @@ python -m learning.predictor logs                # → logs/predictor.json
 Нөхцөлт logit загвар: анги бүрийн оноо = heuristic (шууд үр ашиг HP-ээр) + сурсан жингүүд (дүр × ур
 чадвар, байны төрөл, байны HP-ийн бүлэг). Өгөгдөл бага үед heuristic руу зөөлөн буцна. `predict()` дотор
 `next_state()` хэрэглэхгүй — нэг дуудлага ≈0.015 мс.
+
+## Windows .exe (`exe/`)
+
+```bash
+python -m pip install -r exe/requirements-build.txt
+python -m exe.stress                       # 50 тулааныг App-аар дараалан тоглуулна — алдаа 0 байх ёстой
+python -m exe.build                        # build/exe/dist/OutworldDevourer.exe + туршигчдын zip
+python -m exe.build --ai <хавтас>          # ai/ main-д ороогүй үед: ai/ багцтай хавтас
+```
+
+- `exe.build` нь PyInstaller-ээр нэг файлтай `.exe` хийж, түүнийг дэлгэцгүй (SDL dummy) 300 кадр
+  ажиллуулж шалгана (гарах код, log, босс түр биш эсэх), дараа нь `УНШ_README.txt`-тэй zip болгож
+  SHA-256-г хэвлэнэ. Хувилбар нь `game/__init__.py`-ийн `__version__`.
+- `exe/launcher.py` — exe-ийн эхлэх цэг: log `%APPDATA%/OutworldDevourer/logs`-д, алдаа гарвал
+  `crash.log` бичиж цонхоор мэдэгдэнэ.
+- Шалгалт, stress нь түр хавтас ашигладаг — тоглогчийн жинхэнэ ахиц, тохиргоонд хүрэхгүй.
+- GitHub release: zip-ийг release-ийн «Assets»-д хавсаргана, SHA-256-г тайлбарт бичнэ.
 
 ## `engine` API (GD, DQ-д зориулав)
 
