@@ -8,10 +8,12 @@ from engine.constants import MAX_ROUNDS
 from . import layout as L
 from . import theme as T
 from .labels import TURN_NAMES, WINNER_NAMES, skill_name, unit_name
+from .widgets import ButtonRenderer
 
 ROW_H = 24
 MIN_ROW_H = 16
 LOG_LINE_H = 18
+NAME_W = 124                  # дүрийн нэрийн багана (HP-ийн зурвас хүртэл)
 VARIANT_NAMES = {0: "хэвтээ", 1: "босоо"}
 
 
@@ -31,8 +33,9 @@ def hint_text(selection) -> str:
 
 
 class Hud:
-    def __init__(self, text: T.Text):
+    def __init__(self, text: T.Text, buttons: ButtonRenderer = None):
         self.text = text
+        self.buttons = buttons or ButtonRenderer(text)
 
     def draw(self, surf, state, selection, log_lines, status, buttons_enabled, mouse_pos,
              hover_unit=None, panel_hint=False):
@@ -108,7 +111,11 @@ class Hud:
             lvl = getattr(u, "level", 1)
             if lvl and lvl > 1 and side == HEROES:
                 name += f" L{lvl}"
-            self.text.draw(surf, name, (x0 + 20, y + 1), fs, name_color, bold=boss)
+            size = fs                 # урт нэр («Legion Commander») зурвастай давхцахгүй
+            while size > 11 and self.text.render(name, size, name_color, boss).get_width() > NAME_W:
+                size -= 1
+            self.text.draw(surf, name, (x0 + 20, y + 1 + (fs - size) // 2), size, name_color,
+                           bold=boss)
             bar = pygame.Rect(x0 + 148, y + 4, 84, 9 if compact else 10)
             pygame.draw.rect(surf, T.HP_BG, bar, border_radius=3)
             if u.alive and u.hp > 0:
@@ -214,11 +221,8 @@ class Hud:
         for name, rect in L.BUTTONS.items():
             on = enabled.get(name, False)
             hover = on and mouse_pos is not None and L.point_in(rect, mouse_pos)
-            color = T.BUTTON_HOVER if hover else (T.BUTTON if on else T.BUTTON_OFF)
-            pygame.draw.rect(surf, color, rect, border_radius=8)
-            r = pygame.Rect(rect)
-            self.text.draw(surf, labels[name], r.center, 20, T.TEXT if on else T.TEXT_DIM,
-                           anchor="center")
+            self.buttons.draw(surf, rect, labels[name], key=("hud", name), hot=hover, enabled=on,
+                              style="primary" if name == "end_turn" else "normal", size=19)
 
     # ---- тоглолт дууссан ----
     def draw_game_over(self, surf, state):

@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Optional
 
 from engine import ITEMS
-from engine.constants import MAX_ITEMS_PER_HERO
+from engine.constants import LEVEL_XP, MAX_ITEMS_PER_HERO
 from engine.dungeon import FLOORS, HERO_UIDS, STAGES_PER_FLOOR, get_stage, new_stage_state
 from engine.progression import hero_stats, level_for_xp, level_progress, roll_drop, stage_xp
 
@@ -99,6 +99,20 @@ class Campaign:
                 except OSError:
                     pass
                 c.data = fresh_data()
+        return c
+
+    @classmethod
+    def demo(cls) -> "Campaign":
+        """Илтгэлийн горим (--demo): бүх үе нээлттэй, эцсийн Demon Lord хүлээж байна.
+
+        Баатрууд кампанит ажлын төгсгөлд хүлээгдэх level 7, давхрын боссуудын олзтой.
+        path=None тул юу ч хадгалахгүй — тоглогчийн жинхэнэ ахицад хүрэхгүй.
+        """
+        c = cls()
+        c.data.update(xp=LEVEL_XP[6], cleared=list(STAGE_KEYS[:-1]), bag=["rune_stone", "swift_boots"],
+                      items={"knight": ["life_heart", "sharp_edge", "vampire_fang"],
+                             "mage": ["slime_core", "goblin_crown", "legion_sigil"],
+                             "healer": ["iron_charm", "sharp_edge"]})
         return c
 
     # ------------------------------------------------------------------ хадгалах

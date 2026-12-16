@@ -113,7 +113,8 @@ def event_text(ev: dict, state: Optional[GameState] = None) -> Optional[str]:
     if t == "wall":
         return f"   Мөсөн хана ({ev['turns']} ээлж)"
     if t == "summon":
-        return f"   {len(ev['spawned'])} Imp дуудагдлаа"
+        names = ", ".join(n(x["unit"]) for x in ev["spawned"])
+        return f"   Дуудагдлаа: {names}"
     if t == "turn_start":
         return f"— Round {ev['round']}: {TURN_NAMES.get(ev['side'], ev['side'])} —"
     if t == "game_over":

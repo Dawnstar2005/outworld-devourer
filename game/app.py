@@ -94,8 +94,8 @@ class App:
         self.options = OptionsMenu(self.settings)
         self.options_return = "menu"
         self.board = BoardView(self.text, self.sprites)
-        self.hud = Hud(self.text)
         self.panel_view = BossPanel(self.text)
+        self.hud = Hud(self.text, self.buttons)
         self.screens = Screens(self.text, self.sprites, self.buttons)
         self.dungeon_view = DungeonView(self.text, self.sprites, self.buttons)
         self._campaign = campaign         # None бол анх хэрэг болоход save файлаас ачаална
@@ -263,7 +263,9 @@ class App:
         self.log.clear()
         self.boss_phase = "idle"
         self.boss_queue.clear()
-        self.boss_panel = None
+        # Өмнөх тулаануудаас мэддэг зуршил тулааны эхнээс самбарт харагдана (сонголтгүй)
+        habits = (getattr(controller, "profile", None) or {}).get("habits")
+        self.boss_panel = {"habits": list(habits), "options": []} if habits else None
         self.boss_panel_round = None
         self.over_timer = 0.0
         self.paused = False
@@ -828,7 +830,8 @@ class App:
 
     def _progress_footer(self) -> str:
         c = self.campaign
-        return f"Dungeon: {len(c.data['cleared'])}/20 үе · Lv {c.level}"
+        text = f"Dungeon: {len(c.data['cleared'])}/20 үе · Lv {c.level}"
+        return "ДЕМО · " + text if c.path is None else text
 
     def _draw_game(self, overlay: bool = True) -> None:
         interactive = not self.input_locked
@@ -901,6 +904,8 @@ def main(argv=None) -> int:
     p.add_argument("--no-log", action="store_true", help="тоглолтын log бичихгүй")
     p.add_argument("--profile", default="auto",
                    help="зуршлын профайл: auto (log-оос, тоглолт бүрийн өмнө), none, эсвэл JSON зам")
+    p.add_argument("--demo", action="store_true",
+                   help="илтгэлийн горим: бүх үе нээлттэй, Lv 7, ахиц хадгалагдахгүй")
     p.add_argument("--save", default=None,
                    help="dungeon-ий ахицын файл (анхдагч: %%APPDATA%%/OutworldDevourer/save.json)")
     p.add_argument("--frames", type=int, default=None, help=argparse.SUPPRESS)
@@ -919,7 +924,8 @@ def main(argv=None) -> int:
               # сулруулсан (5 bot × 30: 62.0% → сургасан 45.3%). Самбарт л харуулна.
               boss_factory=lambda mode: make_boss(mode=mode, seed=args.seed,
                                                   profile=current_profile(args)),
-              campaign=Campaign.load(args.save) if args.save else None,
+              campaign=Campaign.demo() if args.demo else
+              (Campaign.load(args.save) if args.save else None),
               enemy_factory=lambda: TacticalAI(profile=current_profile(args), seed=args.seed),
               boss_mode=args.boss_mode, learned=learned,
               start_screen="game" if args.skip_menu else ("menu" if args.skip_intro else "intro"))

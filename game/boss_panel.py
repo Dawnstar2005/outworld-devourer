@@ -42,7 +42,7 @@ class BossPanel:
         if thinking:
             dots = "." * (1 + int(elapsed * 3) % 3)
             self.text.draw(surf, f"Бодож байна{dots}  {elapsed:.1f} сек", (X0, y), 18, T.ACCENT)
-        elif panel:
+        elif panel and panel.get("mode"):
             ms = panel.get("ms", 0)
             took = f"{ms} мс" if ms < 1000 else f"{ms / 1000:.1f} сек"
             meta = f"{MODE_NAMES.get(panel.get('mode'), panel.get('mode'))} · {took}"

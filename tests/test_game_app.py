@@ -694,3 +694,13 @@ def test_button_hover_animates(monkeypatch):
     b.slider(surf, (10, 150, 200, 10), 60, hot=True)
     b.toggle(surf, (250, 140, 56, 26), True, hot=False)
     pygame.quit()
+
+
+def test_known_habits_shown_before_first_boss_move(monkeypatch):
+    from game.enemy_ai import TacticalAI
+    prof = {"habits": ["Taunt-ийг байнга ашигладаг"], "target_priority": {}}
+    app = make_app(monkeypatch, enemy_factory=lambda: TacticalAI(profile=prof))
+    app.start_stage("1-1")
+    assert app.boss_panel["habits"] == prof["habits"] and app.boss_panel_round is None
+    app.draw()
+    pygame.quit()

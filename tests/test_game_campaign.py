@@ -140,3 +140,16 @@ def test_default_save_path_env_override(monkeypatch, tmp_path):
 
 def test_all_item_ids_are_known():
     assert set(BOSS_DROPS.values()) <= set(ITEMS)
+
+
+def test_demo_campaign_unlocks_everything_and_never_saves(tmp_path, monkeypatch):
+    monkeypatch.setenv(SAVE_ENV, str(tmp_path / "real.json"))
+    c = Campaign.demo()
+    assert all(c.is_unlocked(k) for k in STAGE_KEYS)
+    assert c.next_stage() == FINAL_STAGE and not c.complete and c.level == 7
+    assert all(i in ITEMS for its in c.data["items"].values() for i in its)
+    for k in STAGE_KEYS:
+        c.new_state(k)
+    c.finish_stage(FINAL_STAGE, True, 10)
+    c.reset()
+    assert list(tmp_path.iterdir()) == []                # тоглогчийн ахицад хүрээгүй

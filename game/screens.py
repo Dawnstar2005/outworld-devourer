@@ -44,7 +44,10 @@ CONTROLS = [
     ("Баруун товч  /  Esc", "Нэг алхам буцах, сонголтгүй бол түр зогсоох"),
     ("Tab", "«Боссын бодол» самбар нээх / хаах"),
     ("M", "Дуу асаах / унтраах"),
+    ("Газрын зураг: сумнууд", "Үе сонгох · Enter эсвэл дахин дарж эхлүүлэх"),
+    ("Газрын зураг: цүнх", "Item дээр дараад баатар дээр дарж зүүлгэх"),
 ]
+HELP_ROW_H = 35
 
 
 class Screens:
@@ -275,17 +278,21 @@ class Screens:
     # ---- удирдлага ----
     def draw_help(self, surf):
         w, h = surf.get_size()
-        surf.fill(T.BG)
+        surf.fill((14, 12, 18))
+        self._draw_hell_glow(surf, 0.0, strength=0.35)
+        self._draw_vignette(surf)
         cx = w // 2
-        self.text.draw(surf, "Удирдлага", (cx, 70), 48, T.ACCENT, bold=True, anchor="center")
-        card = pygame.Rect(0, 0, min(760, w - 40), 46 + 40 * len(CONTROLS))
-        card.midtop = (cx, 110)
-        pygame.draw.rect(surf, T.PANEL_BG, card, border_radius=10)
-        y = card.y + 24
+        self._glow_title(surf, "Удирдлага", (cx, 52), 46)
+        self._ornament(surf, cx, 84, 300)
+        card = pygame.Rect(0, 0, min(780, w - 40), 24 + HELP_ROW_H * len(CONTROLS))
+        card.midtop = (cx, 104)
+        pygame.draw.rect(surf, (28, 25, 36), card, border_radius=10)
+        pygame.draw.rect(surf, (98, 80, 70), card, 1, border_radius=10)
+        y = card.y + 14
         for key, action in CONTROLS:
-            self.text.draw(surf, key, (card.x + 28, y), 20, T.ACCENT, bold=True)
-            self.text.draw(surf, action, (card.x + 270, y), 20, T.TEXT)
-            y += 40
+            self.text.draw(surf, key, (card.x + 28, y), 19, T.ACCENT, bold=True)
+            self.text.draw(surf, action, (card.x + 300, y), 19, T.TEXT)
+            y += HELP_ROW_H
         self.text.draw(surf, "Дүр дээрх тэмдэг: цэнхэр тоо — бамбай, Х2 — хараал, T2 — taunt",
                        (cx, card.bottom + 24), 18, T.TEXT_DIM, anchor="center")
         self.text.draw(surf, "Esc / Enter / дарах — буцах", (cx, h - 30), 18, T.TEXT_DIM,

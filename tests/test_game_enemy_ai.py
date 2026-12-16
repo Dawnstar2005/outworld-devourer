@@ -78,3 +78,9 @@ def test_action_label_is_mongolian_text():
     for a in d.actions:
         text = action_label(a, s)
         assert text and "None" not in text
+
+
+def test_summon_log_names_the_real_units():
+    from game.labels import event_text
+    text = event_text({"type": "summon", "spawned": [{"unit": "slime1"}, {"unit": "slime2"}]})
+    assert "Slime 1" in text and "Imp" not in text
