@@ -33,6 +33,7 @@ python -m pytest -q
 
 ```bash
 python -m game                      # эхлэлийн дүр зураг → үндсэн цэс, 60 FPS
+python -m game --demo               # илтгэлийн горим: бүх үе нээлттэй, ахиц хадгалагдахгүй (docs/demo.md)
 python -m game --skip-intro         # эхлэлийн дүр зураггүй
 python -m game --skip-menu          # шууд тоглоом
 python -m game --boss-mode eval     # боссын горим: lookahead (default), eval, mcts — цэснээс ч сольж болно

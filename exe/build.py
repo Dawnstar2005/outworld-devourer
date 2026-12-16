@@ -33,6 +33,7 @@ REPO = Path(__file__).resolve().parent.parent
 EXE_DIR = REPO / "exe"
 APP_NAME = "OutworldDevourer"
 README_NAME = "УНШ_README.txt"
+DEMO_BAT = '@echo off\r\nstart "" "%~dp0OutworldDevourer.exe" --demo\r\n'
 SMOKE_FRAMES = 300
 
 
@@ -112,6 +113,7 @@ def make_zip(exe: Path, out: Path, version: str) -> Path:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(exe, f"{APP_NAME}/{APP_NAME}.exe")
         z.writestr(f"{APP_NAME}/{README_NAME}", render_readme(version))
+        z.writestr(f"{APP_NAME}/DEMO.bat", DEMO_BAT)
     return path
 
 

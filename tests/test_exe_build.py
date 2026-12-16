@@ -62,7 +62,8 @@ def test_readme_and_zip(tmp_path):
     with zipfile.ZipFile(z) as f:
         names = set(f.namelist())
         assert names == {"OutworldDevourer/OutworldDevourer.exe",
-                         "OutworldDevourer/УНШ_README.txt"}
+                         "OutworldDevourer/УНШ_README.txt", "OutworldDevourer/DEMO.bat"}
+        assert b"--demo" in f.read("OutworldDevourer/DEMO.bat")
         assert "9.9.9-test" in f.read("OutworldDevourer/УНШ_README.txt").decode("utf-8")
     assert len(build.sha256(z)) == 64
 
