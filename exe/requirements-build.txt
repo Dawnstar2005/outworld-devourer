@@ -1,0 +1,3 @@
+-r ../requirements.txt
+pyinstaller==6.11.1
+pillow>=10            # PyInstaller-д .ico хөрвүүлэлт (exe/icon.ico)

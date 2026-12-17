@@ -1,0 +1,240 @@
+{
+  "random": {
+    "version": 1,
+    "target_priority": {
+      "knight": 0.91,
+      "mage": 0.94,
+      "healer": 1.13
+    },
+    "habits": [
+      "Taunt-ийг байнга ашигладаг (2.2/тулаан)",
+      "Imp-үүдийг түрүүлж устгадаг"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 141,
+      "finished": 5,
+      "wins": 0,
+      "contribution": {
+        "knight": 0.274,
+        "mage": 0.297,
+        "healer": 0.429
+      },
+      "per_game": {
+        "damage": {
+          "knight": 48.0,
+          "mage": 80.0,
+          "healer": 0.0
+        },
+        "heal": 69.6,
+        "shield": 46.0,
+        "skills": {
+          "fireball": 2.4,
+          "heal": 2.8,
+          "ice_wall": 1.8,
+          "shield": 2.4,
+          "sword": 2.4,
+          "taunt": 2.2
+        }
+      }
+    }
+  },
+  "greedy": {
+    "version": 1,
+    "target_priority": {
+      "knight": 1.15,
+      "mage": 0.8,
+      "healer": 1.02
+    },
+    "habits": [
+      "Imp-үүдийг түрүүлж устгадаг"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 180,
+      "finished": 5,
+      "wins": 0,
+      "contribution": {
+        "knight": 0.438,
+        "mage": 0.214,
+        "healer": 0.349
+      },
+      "per_game": {
+        "damage": {
+          "knight": 248.0,
+          "mage": 125.0,
+          "healer": 0.0
+        },
+        "heal": 148.0,
+        "shield": 56.0,
+        "skills": {
+          "fireball": 3.0,
+          "heal": 5.4,
+          "ice_wall": 1.4,
+          "shield": 2.8,
+          "sword": 12.4,
+          "taunt": 0.8
+        }
+      }
+    }
+  },
+  "healer_reliant": {
+    "version": 1,
+    "target_priority": {
+      "knight": 1.06,
+      "mage": 0.85,
+      "healer": 1.07
+    },
+    "habits": [
+      "Healer Knight-ийн ард нуугддаг"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 224,
+      "finished": 5,
+      "wins": 3,
+      "contribution": {
+        "knight": 0.375,
+        "mage": 0.243,
+        "healer": 0.382
+      },
+      "per_game": {
+        "damage": {
+          "knight": 312.0,
+          "mage": 210.0,
+          "healer": 0.0
+        },
+        "heal": 240.0,
+        "shield": 90.0,
+        "skills": {
+          "fireball": 4.2,
+          "heal": 7.8,
+          "ice_wall": 1.8,
+          "shield": 4.6,
+          "sword": 15.6,
+          "taunt": 1.0
+        }
+      }
+    }
+  },
+  "mage_reliant": {
+    "version": 1,
+    "target_priority": {
+      "knight": 1.06,
+      "mage": 0.77,
+      "healer": 1.13
+    },
+    "habits": [
+      "Mage алсаас довтолдог (боссоос дунджаар 5.9 нүд)",
+      "Imp-үүдийг түрүүлж устгадаг"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 237,
+      "finished": 5,
+      "wins": 1,
+      "contribution": {
+        "knight": 0.375,
+        "mage": 0.2,
+        "healer": 0.425
+      },
+      "per_game": {
+        "damage": {
+          "knight": 296.0,
+          "mage": 160.0,
+          "healer": 0.0
+        },
+        "heal": 260.4,
+        "shield": 80.0,
+        "skills": {
+          "fireball": 4.0,
+          "heal": 8.4,
+          "ice_wall": 1.8,
+          "shield": 4.0,
+          "sword": 14.8,
+          "taunt": 0.4
+        }
+      }
+    }
+  },
+  "aggressive": {
+    "version": 1,
+    "target_priority": {
+      "knight": 1.07,
+      "mage": 0.83,
+      "healer": 1.08
+    },
+    "habits": [
+      "Mage алсаас довтолдог (боссоос дунджаар 5.0 нүд)"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 175,
+      "finished": 5,
+      "wins": 2,
+      "contribution": {
+        "knight": 0.379,
+        "mage": 0.23,
+        "healer": 0.391
+      },
+      "per_game": {
+        "damage": {
+          "knight": 208.0,
+          "mage": 135.0,
+          "healer": 0.0
+        },
+        "heal": 169.4,
+        "shield": 60.0,
+        "skills": {
+          "fireball": 3.4,
+          "heal": 6.0,
+          "ice_wall": 1.8,
+          "shield": 3.0,
+          "sword": 10.4,
+          "taunt": 1.2
+        }
+      }
+    }
+  },
+  "cautious": {
+    "version": 1,
+    "target_priority": {
+      "knight": 1.05,
+      "mage": 0.86,
+      "healer": 1.07
+    },
+    "habits": [
+      "Taunt-ийг байнга ашигладаг (5.8/тулаан)",
+      "Mage алсаас довтолдог (боссоос дунджаар 6.0 нүд)",
+      "Imp-үүдийг түрүүлж устгадаг"
+    ],
+    "stats": {
+      "games": 5,
+      "human_actions": 246,
+      "finished": 5,
+      "wins": 1,
+      "contribution": {
+        "knight": 0.366,
+        "mage": 0.249,
+        "healer": 0.385
+      },
+      "per_game": {
+        "damage": {
+          "knight": 252.0,
+          "mage": 215.0,
+          "healer": 0.0
+        },
+        "heal": 236.4,
+        "shield": 96.0,
+        "skills": {
+          "fireball": 5.2,
+          "heal": 8.0,
+          "ice_wall": 2.6,
+          "shield": 4.8,
+          "sword": 12.6,
+          "taunt": 5.8
+        }
+      }
+    }
+  }
+}
