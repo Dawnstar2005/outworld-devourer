@@ -926,7 +926,11 @@ def main(argv=None) -> int:
                                                   profile=current_profile(args)),
               campaign=Campaign.demo() if args.demo else
               (Campaign.load(args.save) if args.save else None),
-              enemy_factory=lambda: TacticalAI(profile=current_profile(args), seed=args.seed),
+              # 1–4-р давхрын тэнцвэр TacticalAI-ийн өөрийн эрэмбээр тааруулагдсан тул профайлаас
+              # зөвхөн зуршлыг (самбарт) өгнө
+              enemy_factory=lambda: TacticalAI(
+                  profile={"habits": (current_profile(args) or {}).get("habits", [])},
+                  seed=args.seed),
               boss_mode=args.boss_mode, learned=learned,
               start_screen="game" if args.skip_menu else ("menu" if args.skip_intro else "intro"))
     app.run(max_frames=args.frames)

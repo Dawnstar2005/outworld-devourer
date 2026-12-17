@@ -124,3 +124,32 @@ def test_heroes_win_counts_use_engine_winner():
     rows = run_games(6, PLACEHOLDER)
     s = summarize(rows)
     assert s["hero_win"] == sum(r.winner == HEROES for r in rows) / 6
+
+
+def test_ab_verdict_is_honest():
+    from types import SimpleNamespace as R
+
+    from experiments.report import ab_verdict
+
+    def rows(a_wins, b_wins, n=200):
+        out = []
+        for g, w in (("A", a_wins), ("B", b_wins)):
+            out += [R(group=g, seed=i, winner="demons" if i < w else "heroes", rounds=10, boss_hp=1,
+                      heroes_alive=0, first_dead=None, top_priority=None) for i in range(n)]
+        return out
+
+    assert "ХАНГААГҮЙ" in ab_verdict(rows(110, 112)) and "доогуур" in ab_verdict(rows(110, 112))
+    good = ab_verdict(rows(160, 100))
+    assert "хангасан" in good and "ХАНГААГҮЙ" not in good
+
+
+def test_strategy_bound_picks_per_bot_and_generic():
+    from experiments import strategy_bound as S
+    combos = [("equal", "default"), ("back", "safe")]
+    rates = {(b, *c): 0.5 for b in S.BOTS for c in combos}
+    rates[("greedy", "back", "safe")] = 0.6
+    for b in S.BOTS[1:]:
+        rates[(b, "back", "safe")] = 0.4
+    per_bot, generic = S.pick(rates, combos)
+    assert per_bot["greedy"] == ("back", "safe") and per_bot["cautious"] == ("equal", "default")
+    assert generic == ("equal", "default")

@@ -126,9 +126,8 @@ for path, records in iter_logs("logs", finished_only=True):
 python -m learning.profile logs          # → logs/profile.json, дэлгэцэнд target_priority, habits
 ```
 
-- `target_priority` — тоглогч аль баатраас хамгийн их хамаардгийг (өгсөн хохирол + эдгээлт + бамбайгаар
-  **бодитоор шингээсэн** хохирол + taunt) хувиар тооцож, default аюулын түвшинг (гурвуулаа 1.0,
-  `ai/evaluate.py`) хамгийн ихдээ 0.7–1.6 дахин өөрчилнө. Өгөгдөл бага (≈60 нүүдлээс цөөн) үед default-оос бага холдоно.
+- `target_priority` — `ai/`-ийн default хэвээр. Логоос гаргасан эрэмбэ боссыг сулруулсан тул хассан
+  ([LEARNING.md](experiments/results/LEARNING.md)). Баатар бүрийн хувь нэмэр `stats.contribution`-д бий.
 - `habits` (самбарт, хамгийн ихдээ 4): «Healer-т их найддаг», «Healer Knight-ийн ард нуугддаг»,
   «Knight урд талд түрж тоглодог», «Mage алсаас довтолдог», «Боссыг шууд онилдог», «Imp-үүдийг түрүүлж
   устгадаг», «Taunt-ийг байнга ашигладаг», «Мөсөн ханаар хамгаалдаг», «Ихэнхдээ байрандаа хүлээдэг»,
@@ -163,6 +162,9 @@ python -m experiments --games 100 --boss lookahead   # эсвэл eval, mcts, pl
    (боссын HP ×0.8, ×0.7, баатруудын HP ×1.25, Хар дөл ×0.75, Тамын галын cooldown +1, ...) тус бүрт 100 тулаан.
 4. **Таамаглагч:** bot бүрийн 30 тулааны log-ийн 70%-иар сургаж, 30%-иар top-1/top-3 нарийвчлал; хүний
    log (`--human-logs logs`) байвал leave-one-game-out; `predict()`-ийн хурд.
+
+**Эцсийн дүгнэлт:** босс суралцаж илүү ялдаг нь батлагдаагүй — [LEARNING.md](experiments/results/LEARNING.md),
+дээд хязгаарын туршилт `python -m experiments.strategy_bound`.
 
 Гаралт: `experiments/results/REPORT.md` (монгол тайлан, PM-ийн дүгнэлттэй), `games.csv` (тулаан бүр),
 `profiles.json`, `predictor.json`. Seed тогтмол тул дахин ажиллуулахад ижил дүн гарна.

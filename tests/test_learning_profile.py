@@ -67,14 +67,14 @@ def test_profiles_differ_by_play_style(tmp_path):
     healer = profile_from_logs(bot_logs(tmp_path, "healer_reliant"))
     cautious = profile_from_logs(bot_logs(tmp_path, "cautious"))
     assert mage["stats"]["games"] == 3
-    assert mage["target_priority"]["mage"] > DEFAULT_PRIORITY["mage"]
+    assert mage["stats"]["contribution"]["mage"] > 1 / 3            # дунджаас их хувь нэмэр
     assert any(h.startswith("Mage алсаас довтолдог") for h in mage["habits"])
     assert "Healer Knight-ийн ард нуугддаг" in healer["habits"]
     assert "Healer Knight-ийн ард нуугддаг" not in mage["habits"]
     assert any(h.startswith("Taunt-ийг байнга") for h in cautious["habits"])
     for prof in (mage, healer, cautious):
-        assert set(prof["target_priority"]) == {"knight", "mage", "healer"}
-        assert all(0.5 <= v <= 2.5 for v in prof["target_priority"].values())
+        # суралцсан эрэмбэ боссыг сулруулдаг нь хэмжигдсэн (LEARNING.md) — default хэвээр
+        assert prof["target_priority"] == DEFAULT_PRIORITY
         assert len(prof["habits"]) <= 4
 
 
@@ -84,8 +84,7 @@ def test_little_data_stays_near_default(tmp_path):
     head = [r for r in recs if r["type"] != "action"][:1]
     humans = [r for r in recs if r["type"] == "action" and r["actor"] == "human"][:8]
     prof = build_profile([head + humans])
-    for k, base in DEFAULT_PRIORITY.items():
-        assert abs(prof["target_priority"][k] - base) <= 0.2 * base
+    assert prof["target_priority"] == DEFAULT_PRIORITY
     too_short = build_profile([head + humans[:3]])                  # MIN_HUMAN_ACTIONS-аас цөөн
     assert too_short["stats"]["games"] == 0 and too_short["habits"] == []
 
@@ -105,7 +104,6 @@ def test_shield_counts_absorbed_damage_from_boss_turn():
                           "absorbed": 20, "hp": 110}]}]
     prof = build_profile([recs])
     assert prof["stats"]["contribution"]["healer"] == 1.0           # зөвхөн шингээсэн 20
-    assert prof["target_priority"]["healer"] > DEFAULT_PRIORITY["healer"]
 
 
 def test_save_load_and_cli(tmp_path, capsys):

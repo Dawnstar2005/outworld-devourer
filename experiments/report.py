@@ -68,6 +68,17 @@ def ab_metrics(rows: list) -> list:
     return out
 
 
+def ab_verdict(rows: list, target: float = 15.0) -> str:
+    """PDF-ийн шалгуур: суралцсан босс суралцаагүйгээс ≥ 15 пунктээр олон ялах."""
+    _, va, vb, d, lo, hi = ab_metrics(rows)[0]
+    ok = d >= target
+    text = (f"**PDF-ийн шалгуур (A − B ≥ +{target:.0f} пункт): {'хангасан' if ok else 'ХАНГААГҮЙ'}** — "
+            f"{va:.1f}% vs {vb:.1f}%, ялгаа {d:+.1f} (95% интервал [{lo:+.1f}, {hi:+.1f}]).")
+    if not ok and hi < target:
+        text += f" Интервал бүхэлдээ +{target:.0f}-аас доогуур тул тулаан цөөнөөс болсон гэж үзэх үндэсгүй."
+    return text
+
+
 def write_csv(rows: list, path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -163,6 +174,7 @@ def markdown_report(meta: dict, base_rows: list, ab_rows: list, profiles: dict,
         for name, va, vb, d, lo, hi in ab_metrics(ab_rows):
             sig = " ✱" if (lo > 0 or hi < 0) else ""
             L.append(f"| {name} | {va:.1f} | {vb:.1f} | {d:+.1f}{sig} | [{lo:+.1f}, {hi:+.1f}] |")
+        L += ["", ab_verdict(ab_rows)]
         L += ["", "✱ — интервал 0-ийг агуулахгүй (статистикийн хувьд ач холбогдолтой ялгаа).",
               "«Гол бай» — профайлын хамгийн өндөр `target_priority`-тэй баатар.", "",
               "Bot бүрийн профайл:", "", "| Bot | target_priority | Танисан зуршил |", "|---|---|---|"]
@@ -220,5 +232,5 @@ def markdown_report(meta: dict, base_rows: list, ab_rows: list, profiles: dict,
     return "\n".join(L) + "\n"
 
 
-__all__ = ["summarize", "paired_bootstrap", "ab_metrics", "write_csv", "markdown_report",
+__all__ = ["summarize", "paired_bootstrap", "ab_metrics", "ab_verdict", "write_csv", "markdown_report",
            "BALANCE_VARIANTS"]

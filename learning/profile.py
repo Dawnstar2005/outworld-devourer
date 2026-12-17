@@ -3,13 +3,13 @@
 Гаралт нь `BossAI(profile=...)`-д шууд өгөх dict:
 
     {"version": 1,
-     "target_priority": {"knight": 1.0, "mage": 1.2, "healer": 1.8},   # босс хэнийг түрүүлж онилох
+     "target_priority": {"knight": 1.0, "mage": 1.0, "healer": 1.0},   # ai/-ийн default хэвээр
      "habits": ["Healer-т их найддаг (эдгээлт 74/тулаан)", ...],       # «Боссын бодол» самбарт
      "stats": {...}}                                                     # тайлан, тайлбарт
 
-target_priority: тоглогч аль баатраас хамгийн их хамаардаг (өгсөн хохирол + эдгээлт + бамбай +
-taunt-аар хамгаалсан) хувийг тооцоод, default аюулын түвшинг тэр хэмжээгээр өсгөж/бууруулна.
-Өгөгдөл бага үед default-аас бага холдоно (confidence).
+target_priority-г ЗОРИУДААР өөрчилдөггүй. 2026-12 хүртэл «тоглогч хамгийн их хамаардаг баатрыг
+онил» дүрмээр гаргадаг байсан нь боссыг 25 пунктээр СУЛРУУЛСАН (42% vs 67%, 300 + 300 тулаан;
+experiments/results/LEARNING.md). Баатар бүрийн хувь нэмэр stats.contribution-д хэвээр байгаа.
 
 Ажиллуулах:  python -m learning.profile [logs] [--out logs/profile.json]
 """
@@ -39,8 +39,6 @@ except ImportError:   # ai/-ийн DEFAULT_PRIORITY-тэй ижил байх ё�
 
 # ---- шинжилгээний тохиргоо (тоглоомын тоо биш — профайл гаргах дүрэм) ----
 TAUNT_VALUE = 10            # taunt-д орсон дайсан бүрийг 10 HP хамгаалсантай тэнцүүлнэ
-PRIORITY_RANGE = (0.7, 1.6) # default-ийг хамгийн ихдээ хэд дахин өөрчлөх
-FULL_CONFIDENCE_ACTIONS = 60  # ~2 тулаан: үүнээс олон хүний нүүдэл байвал бүрэн итгэнэ
 MAX_GAMES = 20              # сүүлийн 20 тулаанаас суралцана
 MIN_HUMAN_ACTIONS = 5       # үүнээс цөөн нүүдэлтэй log-ийг алгасна
 MAX_HABITS = 4
@@ -133,21 +131,11 @@ def _accumulate(st: dict, records: list, human_side: str) -> int:
 
 
 def _priority(st: dict) -> dict:
+    """Баатар бүрийн хувь нэмрийг st["value"]-д бичнэ; эрэмбэ нь default хэвээр (дээрх тайлбар)."""
     for k in HERO_KINDS:
         st["value"][k] = (st["damage"][k] + st["heal"][k] + st["shield"][k]
                           + TAUNT_VALUE * st["taunted"][k])
-    total = sum(st["value"][k] for k in HERO_KINDS)
-    conf = min(1.0, st["actions"] / FULL_CONFIDENCE_ACTIONS)
-    out = {}
-    for k in HERO_KINDS:
-        base = DEFAULT_PRIORITY[k]
-        if total <= 0:
-            out[k] = base
-            continue
-        ratio = (st["value"][k] / total) * len(HERO_KINDS)      # 1.0 = дунджаар хувь нэмэр
-        factor = min(PRIORITY_RANGE[1], max(PRIORITY_RANGE[0], ratio ** 0.5))
-        out[k] = round(base + conf * (base * factor - base), 2)
-    return out
+    return dict(DEFAULT_PRIORITY)
 
 
 def _habits(st: dict) -> list:
