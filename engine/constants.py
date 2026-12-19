@@ -3,8 +3,8 @@
 Бүх тоо нь төлөвлөгөөний (PDF, 2-р хэсэг) анхны утга. Тэнцвэрийн тохиргоогоор (WBS 3.5)
 өөрчлөгдөнө. Тоог зөвхөн энэ файлд өөрчилнө — rules.py дотор тоо бичихгүй.
 
-"TBD (GDD)" гэсэн утгууд PDF-д байхгүй тул AI Engineer түр тавьсан. PM GDD-д
-(11/12) батлах хүртэл түр утга гэж үзнэ.
+«PDF-д байхгүй» гэсэн утгуудыг (дээд ээлж, ур чадварын зай/cooldown, эхлэх байрлал) AI Engineer тавьсан.
+Бүх тэнцвэрийн туршилт (experiments/) тэдгээрээр явагдаж, эцсийн хувилбарт өөрчлөлтгүй үлдсэн.
 
 Тэнцвэр (2026-11-09, PM баталсан): PDF-ийн анхны утгаар баатрууд BossAI-ийн эсрэг 100 тулаанаас
 0-ийг ялсан. 100 тулааны туршилтын (experiments/results/REPORT.md) дүнгээр боссын HP ×0.6,
@@ -19,7 +19,7 @@ BOARD_H = 8
 HEROES = "heroes"
 DEMONS = "demons"
 
-MAX_ROUNDS = 40            # TBD (GDD): үүнээс хэтэрвэл тэнцээ (bot туршилт төгсгөлгүй явахгүй)
+MAX_ROUNDS = 40            # PDF-д байхгүй: үүнээс хэтэрвэл тэнцээ (bot туршилт төгсгөлгүй явахгүй)
 ENRAGE_THRESHOLD = 0.30    # PDF: боссын HP 30%-иас доош бол уур хилэн
 MAX_IMPS = 2               # нэг дуудагчийн амьд дагуулын дээд тоо (Imp, Slime, Goblin)
 MAX_SUMMONS = MAX_IMPS
@@ -41,13 +41,13 @@ class Skill:
 SKILLS = {
     # Knight
     "sword":      Skill("sword", "Сэлэм", "damage", range=1, power=20, cooldown=1),
-    "taunt":      Skill("taunt", "Taunt", "taunt", range=3, duration=2, cooldown=3),          # range, cd: TBD (GDD)
+    "taunt":      Skill("taunt", "Taunt", "taunt", range=3, duration=2, cooldown=3),          # range, cd: PDF-д байхгүй
     # Mage
-    "fireball":   Skill("fireball", "Галт бөмбөг", "area_damage", range=4, power=25, cooldown=2),  # range, cd: TBD
-    "ice_wall":   Skill("ice_wall", "Мөсөн хана", "wall", range=3, duration=2, cooldown=3),   # range, cd: TBD
+    "fireball":   Skill("fireball", "Галт бөмбөг", "area_damage", range=4, power=25, cooldown=2),  # range, cd: PDF-д байхгүй
+    "ice_wall":   Skill("ice_wall", "Мөсөн хана", "wall", range=3, duration=2, cooldown=3),   # range, cd: PDF-д байхгүй
     # Healer
-    "heal":       Skill("heal", "Эдгээх", "heal", range=3, power=35, cooldown=2),            # range, cd: TBD
-    "shield":     Skill("shield", "Бамбай", "shield", range=3, power=20, cooldown=3),        # range, cd: TBD
+    "heal":       Skill("heal", "Эдгээх", "heal", range=3, power=35, cooldown=2),            # range, cd: PDF-д байхгүй
+    "shield":     Skill("shield", "Бамбай", "shield", range=3, power=20, cooldown=3),        # range, cd: PDF-д байхгүй
     # Demon Lord
     "dark_flame": Skill("dark_flame", "Хар дөл", "damage", range=4, power=22, cooldown=1),  # PDF: 30
     "hellfire":   Skill("hellfire", "Тамын гал", "area_damage", range=4, power=20, cooldown=3),
@@ -124,7 +124,7 @@ UNIT_TYPES = {
                            skills=("fire_claw", "ember")),
 }
 
-# Эхлэх байрлал (x, y). y=0 бол дээд эгнээ. TBD (GDD)
+# Эхлэх байрлал (x, y). y=0 бол дээд эгнээ. PDF-д байхгүй
 START_POSITIONS = {
     "knight": ("knight", (3, 6)),
     "mage": ("mage", (2, 7)),

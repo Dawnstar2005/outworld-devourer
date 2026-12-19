@@ -1,7 +1,9 @@
 # Outworld Devourer
 
 AI босстой, 2D ээлжит тактик тоглоом. Knight, Mage, Healer гурав Demon Lord + 2 Imp-тэй 8×8 талбар дээр тулалдана.
-Босс тоглогчийн зуршлыг сурч, хэн рүү, ямар ур чадвар хэрэглэхээ өөрөө шийднэ.
+Босс хэн рүү, ямар ур чадвар хэрэглэхээ тоглогчийн хариуг тооцоолж өөрөө шийднэ. Тоглогчийн зуршлыг
+өмнөх тулаануудаас таньж, дараагийн нүүдлийг нь таамаглан «Боссын бодол» самбарт харуулна. Энэ мэдлэгийг
+шийдвэртээ ашигласнаар босс илүү олон ялдаг нь туршилтаар батлагдаагүй — [LEARNING.md](experiments/results/LEARNING.md).
 
 Төслийн менежментийн хичээлийн багийн төсөл, 2026.11.09 – 12.10.
 
@@ -171,14 +173,15 @@ python -m experiments --games 100 --boss lookahead   # эсвэл eval, mcts, pl
 
 ### Дараагийн нүүдэл таамаглагч (`learning/predictor.py`)
 
-Тоглогчийн дүр бүрийн дараагийн нүүдлийг (ур чадвар, бай) гэсэн ангиар таамаглана — MCTS-ийн тоглогчийн
-загварт (`BossAI(predictor=...)`) ашиглана.
+Тоглогчийн дүр бүрийн дараагийн нүүдлийг (ур чадвар, бай) гэсэн ангиар таамаглана. Тоглоом таамгийг
+«Боссын бодол» самбарт харуулна (`game/prediction.py`). Боссын шийдвэрт өгөхгүй: туршилтаар боссыг
+сулруулсан (LEARNING.md, 3-р хэсэг). `BossAI(predictor=...)`-д өгөх боломж API-д хэвээр.
 
 ```python
 from learning.predictor import MovePredictor, predictor_from_logs
 mp = predictor_from_logs("logs")                 # эсвэл MovePredictor().fit(games)
 mp.top_k(state, "healer", k=3)                   # [("heal", "mage"), ("shield", "knight"), (None, None)]
-mp(state, "healer", actions)                     # actions-тэй ижил урттай жин — MCTS дууддаг хэлбэр
+mp(state, "healer", actions)                     # actions-тэй ижил урттай жин — BossAI(predictor=...) хэлбэр
 ```
 
 ```bash
@@ -258,14 +261,15 @@ s.is_over, s.winner               # winner: "heroes" | "demons" | "draw" | None
 - Imp дуудах: үхсэн Imp-үүдийг боссын хажууд бүтэн HP-тэй сэргээнэ (хамгийн ихдээ 2). Тэр ээлжид нүүхгүй.
 - `s.boss_enraged` — HP < 30%. Уур хилэнгийн зан төлөвийг AI шийднэ.
 
-PDF-д тодорхойгүй байсан утгыг (`constants.py`-д `TBD (GDD)` гэж тэмдэглэсэн) GDD батлагдахад засна.
+PDF-д тодорхойгүй байсан утгыг (тоглолтын дээд ээлж, ур чадварын зай, cooldown, эхлэх байрлал) AI Engineer
+тавьсан. Тэдгээр нь бүх тэнцвэрийн туршилтад ашиглагдаж, эцсийн хувилбарт хэвээр үлдсэн (`constants.py`-ийн тайлбар).
 
 ## `ai` API (GD-д: тоглоомд нэгтгэх)
 
 ```python
 from ai import BossAI
 
-boss = BossAI(profile=None)              # profile: DQ-ийн зуршлын профайл (dict), None = суралцдаггүй
+boss = BossAI(profile=None)              # profile: зуршлын профайл (dict, learning/profile.py), None = суралцдаггүй
                                          # mode="lookahead" (default, ~20 мс), "mcts" (~1 сек), "eval" (~7 мс)
 # боссын ээлж ирэхэд:
 decision, events = boss.play_turn(state) # state-ийг шууд өөрчилнө, events-ээр анимаци хийнэ
@@ -278,20 +282,21 @@ panel = decision.to_panel()              # «Боссын бодол» самб�
  "options": [{"label": "Сүүдрийн үсрэлт → Хар дөл Mage-т", "score": 0.57, "chosen": True},
              {"label": "Сүүдрийн үсрэлт → Тамын гал (Mage)", "score": 0.54, "chosen": False},
              {"label": "Хар дөл Mage-т", "score": 0.53, "chosen": False}],
- "enraged": False, "random_pick": False, "ms": 1003, "mode": "mcts", "iterations": 4800}
+ "enraged": False, "random_pick": False, "ms": 21, "mode": "lookahead"}
 ```
 Хурдан хэмжих: `python -m ai.bench --games 20 --heroes greedy -v`.
 
-### Профайлын формат (DQ → AI)
+### Профайлын формат (`learning/` → `ai/`)
 ```json
 {"target_priority": {"knight": 1.0, "mage": 1.2, "healer": 1.8},
  "habits": ["Healer-т их найддаг (эдгээлт 8/тулаан)", "Healer Knight-ийн ард нуугддаг"]}
 ```
-`target_priority` — баатар бүрийн аюулын түвшин (default 1.0 / 1.3 / 1.4). Өндөр бол босс түүнийг түрүүлж онилно.
+`target_priority` — баатар бүрийн аюулын түвшин (default 1.0 / 1.0 / 1.0, `ai/evaluate.py`). Өндөр бол босс түүнийг
+түрүүлж онилно. `learning/profile.py` үүнийг default-аар үлдээдэг: log-оос гаргасан эрэмбэ боссыг сулруулсан.
 `habits` — самбарт харуулах мөрүүд.
 
-### Таамаглагч (DQ → AI)
-MCTS тоглогчийн хариу нүүдлийг таамаглахдаа DQ-ийн таамаглагчийг ашиглана:
+### Таамаглагч (`learning/` → `ai/`)
+Босс тоглогчийн хариу нүүдлийг таамаглахдаа гаднаас өгсөн таамаглагчийг ашиглаж болно:
 ```python
 def predictor(state, unit_uid, actions) -> list[float]:   # len == len(actions), магадлал/жин
     ...
@@ -299,6 +304,7 @@ boss = BossAI(profile=profile, predictor=predictor)
 ```
 Өгөхгүй бол `GreedyHeroModel` ашиглана: баатрууд шунахай тоглоно гэж таамаглана.
 `lookahead` горимд таамаглагчийг `PredictorHeroModel`-оор, `mcts` горимд rollout-д ашиглана.
+Тоглоом (`game/app.py`) боссод таамаглагч өгдөггүй: сургасан таамаглагчтай босс 62.0%-иас 45.3% болж суларсан.
 Горимуудын харьцуулалт, туршилтын дүн: [`docs/ai.md`](docs/ai.md).
 
 **Анхаар:** `mcts` горимд шийдвэр ~1 секунд үргэлжилнэ. UI царцахгүйн тулд `boss.decide()`-г
